@@ -5,6 +5,8 @@ import type { Graph } from '../../core';
 import type { LastTransaction } from './last_transaction';
 import type { OriginalTransaction } from './original_transaction';
 import type { Store } from './store';
+import type { SubAccessModificationUrl } from './sub_access_modification_url';
+import type { SubAccessUrl } from './sub_access_url';
 import type { SubModificationUrl } from './sub_modification_url';
 import type { SubTokenUrl } from './sub_token_url';
 import type { TransactionTemplate } from './transaction_template';
@@ -32,6 +34,10 @@ export interface Subscription extends Graph {
     'fx:sub_token_url': SubTokenUrl;
     /** URL of the page where the customer can modify this subscription. This link is available only when configured in subscription settings. */
     'fx:sub_modification_url': SubModificationUrl;
+    /** Opens the subscription in a full HTML cart without asking for the customer's email first, like `fx:sub_token_url` does. Expires 1–2 hours after the response that included it. Present only when the request sends the `FOXY-SUB-ACCESS: 1` header. */
+    'fx:sub_access_url': SubAccessUrl;
+    /** Opens the subscription modification page without asking for the customer's email first, like `fx:sub_modification_url` does. Expires 1–2 hours after the response that included it. Present only when the request sends the `FOXY-SUB-ACCESS: 1` header and a modification page is configured in subscription settings. */
+    'fx:sub_access_modification_url': SubAccessModificationUrl;
     /** POST to this endpoint to charge any past due payments for this subscription. Not present when there's no past due amount to charge. */
     'fx:charge_past_due': ChargePastDue;
   };

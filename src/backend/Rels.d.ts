@@ -143,6 +143,8 @@ export * from './Graph/store_transaction_folders';
 export * from './Graph/store_version';
 export * from './Graph/store_versions';
 export * from './Graph/stores';
+export * from './Graph/sub_access_modification_url';
+export * from './Graph/sub_access_url';
 export * from './Graph/sub_token_url';
 export * from './Graph/subscription';
 export * from './Graph/subscription_settings';
