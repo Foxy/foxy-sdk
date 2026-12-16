@@ -15,6 +15,8 @@ export * from './Graph/items';
 export * from './Graph/last_transaction';
 export * from './Graph/original_transaction';
 export * from './Graph/receipt';
+export * from './Graph/sub_access_modification_url';
+export * from './Graph/sub_access_url';
 export * from './Graph/sub_modification_url';
 export * from './Graph/sub_token_url';
 export * from './Graph/subscription';
