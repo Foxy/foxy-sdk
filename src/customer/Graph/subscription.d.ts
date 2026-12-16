@@ -27,7 +27,7 @@ export interface Subscription extends Graph {
     'fx:sub_token_url': SubTokenUrl;
     /** Open this link in browser to load up the subscription template into a full HTML cart for the store. */
     'fx:sub_modification_url': SubModificationUrl;
-    /** Unlike `fx:sub_token_url`, opens the subscription in a full HTML cart without asking for the customer's email first. Expires 1–2 hours after the response that included it. Not included in every response, so check that it's there before using it.*/
+    /** Unlike `fx:sub_token_url`, opens the subscription in a full HTML cart without asking for the customer's email first. Expires 1–2 hours after the response that included it. Not included in every response, so check that it's there before using it. */
     'fx:sub_access_url': SubAccessUrl;
     /** Unlike `fx:sub_modification_url`, opens the subscription modification page without asking for the customer's email first. Expires 1–2 hours after the response that included it. Not included in every response (for example, when no modification page is configured in subscription settings), so check that it's there before using it. */
     'fx:sub_access_modification_url': SubAccessModificationUrl;
