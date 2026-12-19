@@ -161,6 +161,29 @@ describe('Core', () => {
         expect(response).toBeInstanceOf(Response);
       });
 
+      (['get', 'put', 'post', 'patch', 'delete'] as const).forEach(method => {
+        it(`keeps status, status text and headers of a ${method.toUpperCase()} response`, async () => {
+          const body = JSON.stringify({ message: 'Not found' });
+          const init = { headers: { 'Retry-After': '30' }, status: 404, statusText: 'Not Found' };
+          const fetch = jest.fn().mockResolvedValue(new CrossFetchResponse(body, init));
+          const response = await new Node({ cache, console, fetch, path })[method]();
+
+          expect(response.ok).toBe(false);
+          expect(response.status).toBe(404);
+          expect(response.statusText).toBe('Not Found');
+          expect(response.headers.get('Retry-After')).toBe('30');
+          expect(await response.text()).toBe(body);
+        });
+      });
+
+      it('returns an empty body for a 204 response', async () => {
+        const fetch = jest.fn().mockResolvedValue(new CrossFetchResponse(null, { status: 204 }));
+        const response = await new Node({ cache, console, fetch, path }).delete();
+
+        expect(response.status).toBe(204);
+        expect(await response.text()).toBe('');
+      });
+
       it('resolves simple paths', async () => {
         const path = [new URL('https://example.com/')] as [URL, ...string[]];
         const fetch = jest.fn().mockResolvedValue(new CrossFetchResponse(null));
