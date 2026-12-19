@@ -16,6 +16,10 @@ import type { HostedPaymentGateways } from './hosted_payment_gateways';
 import type { ItemCategories } from './item_categories';
 import type { PaymentMethodSets } from './payment_method_sets';
 import type { ProcessSubscriptionWebhook } from './process_subscription_webhook';
+import type { ProductCollections } from './product_collections';
+import type { ProductLogs } from './product_logs';
+import type { ProductSettings } from './product_settings';
+import type { Products } from './products';
 import type { ReceiptTemplates } from './receipt_templates';
 import type { Reports } from './reports';
 import type { StoreShippingMethods } from './store_shipping_methods';
@@ -75,6 +79,14 @@ export interface Store extends Graph {
     'fx:email_templates': EmailTemplates;
     /** List of item categories configured in this store. */
     'fx:item_categories': ItemCategories;
+    /** List of catalog products in this store. For 2.0 stores only. */
+    'fx:products': Products;
+    /** List of product collections in this store. For 2.0 stores only. */
+    'fx:product_collections': ProductCollections;
+    /** List of product logs in this store. For 2.0 stores only. */
+    'fx:product_logs': ProductLogs;
+    /** Product settings of this store. For 2.0 stores only. */
+    'fx:product_settings': ProductSettings;
     /** List of user invitations for this store. */
     'fx:user_invitations': UserInvitations;
     /** List of fraud protection measures enabled on this store. */
