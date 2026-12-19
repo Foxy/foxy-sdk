@@ -8,8 +8,8 @@ export type ProductProps = {
   product_type: 'standalone' | 'parent' | 'variant';
   /** The compiled definition, with inheritance applied. */
   definition: ProductDefinition;
-  /** Product name. */
-  display_name: string;
+  /** Product name, or `null` if the definition has none. */
+  display_name: string | null;
   /** Price in `currency_code`, or `null` if the product has no price. */
   display_price: number | null;
   /** The store's currency as an ISO 4217 code, or `null` if it can't be read. */
@@ -24,6 +24,6 @@ export type ProductProps = {
   variant_count: number;
   /** Hidden products are left out of lists, but can be fetched by SKU. */
   hidden: boolean;
-  /** A variant's value for each of its parent's options. */
-  option_values?: Record<string, string>;
+  /** A variant's value for each of its parent's options, or `null` if it has none. Variants only. */
+  option_values?: Record<string, string> | null;
 };
