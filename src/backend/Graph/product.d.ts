@@ -156,6 +156,11 @@ export type ProductDefinition = {
   translations?: Record<string, Record<string, unknown>> | null;
 };
 
+/** A definition with inheritance applied. Removals are carried out, so none is left among the modifiers. */
+export type CompiledProductDefinition = Omit<ProductDefinition, 'modifiers'> & {
+  modifiers?: ProductModifier[] | null;
+};
+
 export interface Product extends Graph {
   curie: 'fx:product';
 
@@ -190,7 +195,7 @@ export interface Product extends Graph {
     /** What the product is. Keys left out are inherited. Needs a `name`, own or inherited, and, unless the product is a template, a `price`. Public through the store's public catalog. */
     definition: ProductDefinition;
     /** The definition with inheritance applied. This is what the cart and the public catalog use. Readonly. */
-    compiled_definition: ProductDefinition;
+    compiled_definition: CompiledProductDefinition;
     /** For a variant, its value for each of its parent's options, such as `{ "color": "Black", "size": "M" }`. `null` for any other product. */
     option_values: Record<string, string> | null;
     /** Leaves the product out of the public catalog's lists and searches. It can still be fetched by SKU and added to the cart. Not inherited. */

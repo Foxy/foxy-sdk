@@ -1,5 +1,6 @@
-import type { ProductDefinition } from '../backend/Graph/product';
+import type { CompiledProductDefinition as ProductDefinition } from '../backend/Graph/product';
 
+/** The compiled definition: what the catalog returns, with inheritance applied. */
 export type { ProductDefinition };
 
 /** A collection a product belongs to. */
