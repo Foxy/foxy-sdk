@@ -34,7 +34,9 @@ export interface Webhook extends Graph {
     /** The JSON webhooks are encrypted in certain situations. This key is also used to generate a signature to verify the integrity of the payload. 1000 characters or less. */
     encryption_key: string | null;
     /** The type of resource to observe changes on. */
-    event_resource: 'subscription' | 'transaction' | 'transaction_log' | 'customer';
+    event_resource: 'subscription' | 'transaction' | 'transaction_log' | 'customer' | 'product';
+    /** Settings for some kinds of webhook. A product webhook can send only some of its events, such as `{ "events": ["stock_adjustment"] }` for stock changes only. Left out, it sends them all. */
+    config: { events?: ('created' | 'updated' | 'deleted' | 'stock_adjustment')[] } | null;
     /** If set to `0`, events will not be triggered for this webhook. This can also be set to `0` automatically if there are too many consecutive failed attempts to send a payload to this endpoint. */
     is_active: 0 | 1;
     /** The date this resource was created. */
