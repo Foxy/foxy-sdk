@@ -10,6 +10,9 @@ import { Response } from './Response.js';
 /** Chain of curies leading to a hAPI resource starting with a base URL. */
 type CurieChain = [URL, ...string[]];
 
+/** Statuses whose responses can't have a body: https://fetch.spec.whatwg.org/#null-body-status. */
+const NULL_BODY_STATUSES = [101, 103, 204, 205, 304];
+
 /** Options of {@link APINode} constructor. */
 type NodeInit = {
   /** Path to this resource node as base URL followed by a list of curies. */
@@ -140,9 +143,7 @@ export class Node<TGraph extends Graph> {
     if (zoom !== undefined) url.searchParams.set('zoom', stringifyZoom('', zoom));
 
     const response = await this._fetch(new Request(url.toString()));
-    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
-
-    return new Response({ ...config, ...response, body: await response.text() });
+    return this._createResponse(response);
   }
 
   /**
@@ -156,9 +157,7 @@ export class Node<TGraph extends Graph> {
     const url = await this._resolve();
     const request = new Request(url.toString(), { body: JSON.stringify(body), method: 'PUT' });
     const response = await this._fetch(request);
-    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
-
-    return new Response({ ...config, ...response, body: await response.text() });
+    return this._createResponse(response);
   }
 
   /**
@@ -172,9 +171,7 @@ export class Node<TGraph extends Graph> {
     const url = await this._resolve();
     const request = new Request(url.toString(), { body: JSON.stringify(body), method: 'POST' });
     const response = await this._fetch(request);
-    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
-
-    return new Response({ ...config, ...response, body: await response.text() });
+    return this._createResponse(response);
   }
 
   /**
@@ -188,9 +185,7 @@ export class Node<TGraph extends Graph> {
     const url = await this._resolve();
     const request = new Request(url.toString(), { body: JSON.stringify(body), method: 'PATCH' });
     const response = await this._fetch(request);
-    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
-
-    return new Response({ ...config, ...response, body: await response.text() });
+    return this._createResponse(response);
   }
 
   /**
@@ -203,9 +198,7 @@ export class Node<TGraph extends Graph> {
     const url = await this._resolve();
     const request = new Request(url.toString(), { method: 'DELETE' });
     const response = await this._fetch(request);
-    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
-
-    return new Response({ ...config, ...response, body: await response.text() });
+    return this._createResponse(response);
   }
 
   /**
@@ -223,6 +216,22 @@ export class Node<TGraph extends Graph> {
     const path = this._path.concat(curie as string) as CurieChain;
 
     return new Node({ ...config, path });
+  }
+
+  /**
+   * Copies a fetch response into an SDK {@link Response}, keeping its
+   * status, status text and headers. Spreading a fetch response doesn't
+   * copy them because they are getters on its prototype.
+   *
+   * @param response Response returned by the fetch implementation.
+   * @returns SDK response with the same status, headers and body.
+   */
+  protected async _createResponse(response: globalThis.Response): Promise<Response<TGraph>> {
+    const { headers, status, statusText } = response;
+    const body = NULL_BODY_STATUSES.includes(status) ? null : await response.text();
+    const config = { cache: this._cache, console: this._console, fetch: this._fetch };
+
+    return new Response({ ...config, body, headers, status, statusText });
   }
 
   /**

@@ -53,7 +53,7 @@ export interface TemplateSet extends Graph {
     language: string;
     /** The locale code for this store. This will impact how the currency and dates are displayed. */
     locale_code: string;
-    /** This is the template configuration settings for your store. */
+    /** The template configuration settings for your store: the `json` of its template config. Saving it saves that template config. */
     config: string;
     /** The date this resource was created. */
     date_created: string | null;

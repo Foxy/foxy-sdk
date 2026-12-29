@@ -22,6 +22,11 @@
       "import": "./dist/esm/customer/index.js",
       "require": "./dist/cjs/customer/index.js"
     },
+    "./products": {
+      "types": "./dist/types/products/index.d.ts",
+      "import": "./dist/esm/products/index.js",
+      "require": "./dist/cjs/products/index.js"
+    },
     "./backend": {
       "types": "./dist/types/backend/index.d.ts",
       "import": "./dist/esm/backend/index.js",
@@ -32,6 +37,7 @@
     "dist",
     "core.d.ts",
     "customer.d.ts",
+    "products.d.ts",
     "backend.d.ts"
   ],
   "scripts": {

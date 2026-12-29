@@ -7,6 +7,7 @@ const path = require('path');
 module.exports = {
   entry: {
     Customer: './src/customer/index.ts',
+    Products: './src/products/index.ts',
   },
 
   mode: 'production',

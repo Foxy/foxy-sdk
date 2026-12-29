@@ -24,11 +24,12 @@ import * as FoxySDK from '@foxy.io/sdk';
 
 ## Getting started
 
-Our SDK consists of 3 main parts available via the main file:
+Our SDK consists of 4 main parts available via the main file:
 
 1. **Backend** is for building Node.JS apps that connect to hAPI directly from a safe **server-side** environment. Apart from the API client, you'll also find a number of useful utilities for HMAC signing, removing sensitive info from responses and webhook verification under this export alias.
 2. **Customer** is for building **universal** apps and websites that interact with a subset of hAPI available to customers of a particular store. This export is also available as a pre-built library on our CDN.
-3. **Core**: is for building custom API clients that interact with Hypermedia API endpoints. This is the most advanced part of the SDK that every other built-in API client depends on. You can run it server and client-side.
+3. **Products** is for building **universal** storefronts that read a store's public product catalog: a small client with types for listing products, getting one by SKU and reading the store's product settings. It needs no authentication. This export is also available as a pre-built library on our CDN.
+4. **Core**: is for building custom API clients that interact with Hypermedia API endpoints. This is the most advanced part of the SDK that every other built-in API client depends on. You can run it server and client-side.
 
 Backend and Customer export API client classes for working with the respective endpoints. If you're using TypeScript, you'll also see the type exports for API-specific hypermedia relations and graphs named `Rels` and `Graph`. Let's connect to hAPI using `FoxySDK.Backend.API` class:
 
@@ -41,6 +42,40 @@ const api = new FoxySDK.Backend.API({
 ```
 
 This will create a hAPI version 1 client connecting to `https://api.foxy.io/` with the given credentials, using in-memory storage for access token and URL resolution, logging errors, warnings and informational messages to console. You can customize each one of these defaults in constructor params and you'll see similar options for Customer API as well.
+
+Products is a client for the public catalog, served on the store's own domain with no token. Its base is the product list, so it works like any other collection:
+
+```js
+const catalog = new FoxySDK.Products.API({ base: new URL('https://example.foxycart.com/s/products') });
+
+// List products. Catalog filters and sorting go in `filters`.
+const response = await catalog.get({ filters: ['tag=organic', 'sort=price'], limit: 12, zoom: 'variants' });
+const page = await response.json();
+
+// Next page, from the page you have (absent on the last one).
+const nextPage = await page._links.next?.get();
+```
+
+One product and the store settings are not part of the list, so request them with `fetch()`. Use an absolute path so that it works whether or not the base ends with a slash, and check `ok` and `status`: errors have the body `{ total, _embedded: { 'fx:errors': [{ logref, message }] } }`, and a 429 has a `Retry-After` header in seconds.
+
+```ts
+import type { Resource } from '@foxy.io/sdk/core';
+import type { ErrorBody, Rels } from '@foxy.io/sdk/products';
+
+const sku = encodeURIComponent('MUG-ENM-WHT');
+const productResponse = await catalog.fetch(new URL(`/s/products/${sku}`, catalog.base).toString());
+
+if (productResponse.ok) {
+  const product = (await productResponse.json()) as Resource<Rels.Product>;
+  console.log(product.display_name, product.display_price, product._links.add_to_cart.href);
+} else if (productResponse.status !== 404) {
+  const error = (await productResponse.json()) as ErrorBody;
+  console.error(productResponse.status, error._embedded['fx:errors'][0].message);
+}
+
+const settingsResponse = await catalog.fetch(new URL('/s/products/store/settings', catalog.base).toString());
+const settings = (await settingsResponse.json()) as Resource<Rels.StoreSettings>;
+```
 
 Regardless of the API type you're working with, you'll see the same methods on each node: `.follow()`, `.get()`, `.put()`, `.post()`, `.patch()` and `.delete()`. Here's how you can use them in 3 steps:
 

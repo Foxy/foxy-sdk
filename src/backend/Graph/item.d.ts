@@ -6,6 +6,7 @@ import type { DownloadablePurchase } from './downloadable_purchase';
 import type { Graph } from '../../core';
 import type { ItemCategory } from './item_category';
 import type { ItemOptions } from './item_options';
+import type { Product } from './product';
 import type { Shipment } from './shipment';
 import type { Store } from './store';
 import type { Subscription } from './subscription';
@@ -39,6 +40,8 @@ export interface Item extends Graph {
     'fx:discount_details': DiscountDetails;
     /** Related downloadable purchase info. This link is available only when this item has a downloadable purchase associated with it. */
     'fx:downloadable_purchase': DownloadablePurchase;
+    /** The catalog product this item was added from. This link is available only when the item was added from a catalog product. */
+    'fx:product': Product;
   };
 
   props: {
@@ -56,7 +59,7 @@ export interface Item extends Graph {
     quantity_max: number;
     /** This item's per-item weight, used for shipping rate requests. */
     weight: number;
-    /** Item code. Can be used however you would like (internal use, product SKU, etc.). */
+    /** Item code. Can be used however you would like (internal use, product SKU, etc.). An item added from a catalog product by `sku` gets the product's SKU at the time it was added, and keeps it if the product's SKU changes later. */
     code: string;
     /** Parent item code. Used if this should be a child product in a bundle. */
     parent_code: string;
